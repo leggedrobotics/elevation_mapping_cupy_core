@@ -175,7 +175,7 @@ the run loop does not care which it holds. Pick with `RunConfig(sensor=...)` or
 one of its 19 200 rays returns, all within about 3 m.
 
 **`lidar`** -- real scan patterns through [mujoco-lidar][mjlidar]: `vlp32`,
-`hdl64`, `os128`, `airy96`, Livox `mid360` / `avia` / `mid70` / `horizon`, and a
+`hdl64`, `os128`, `airy96`, Hesai `jt128`, Manifold `odin1_lite`, Livox `mid360` / `avia` / `mid70` / `horizon`, and a
 plain `grid`. Sparse, ring-structured and long-range: a VLP-32 returns ~53 000
 of 120 000 rays, spread over tens of metres. Livox patterns are non-repetitive,
 so successive scans sample different points -- which is the property that makes

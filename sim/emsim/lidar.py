@@ -76,6 +76,23 @@ def resolve_backend(backend: str) -> str:
     return "warp" if warp_available() else "cpu"
 
 
+def _jt128() -> Tuple[np.ndarray, np.ndarray]:
+    """Hesai JT128: 128 channels from -3.5 deg to the pole (0.73 deg apart), 0.4 deg in azimuth.
+
+    The unit's 187 deg fan crosses the pole, so one turn covers every bearing
+    twice with the two halves interleaved; that is one 128-row grid over the
+    hemisphere. Its axis is the frame's +z: mount it rotated, as the A2 does.
+    """
+    theta, phi = np.meshgrid(np.deg2rad(np.arange(900) * 0.4 - 180.0), np.deg2rad(np.linspace(-3.5, 90.0, 128)))
+    return theta.ravel(), phi.ravel()
+
+
+def _odin1_lite() -> Tuple[np.ndarray, np.ndarray]:
+    """Manifold Odin1 / Odin1 Lite dToF: a 256 x 192 array over 120 x 90 deg, looking along +x."""
+    theta, phi = np.meshgrid(np.deg2rad(np.linspace(-60.0, 60.0, 256)), np.deg2rad(np.linspace(-45.0, 45.0, 192)))
+    return theta.ravel(), phi.ravel()
+
+
 #: Scan patterns, by name. Each entry builds a callable returning
 #: ``(theta, phi)`` ray angles in the sensor frame. Livox units are
 #: non-repetitive: successive calls return a different rosette, which is the
@@ -92,6 +109,8 @@ def _pattern_factories() -> Dict[str, Callable[[], Tuple[np.ndarray, np.ndarray]
         "hdl64": scan_gen.generate_HDL64,
         "os128": scan_gen.generate_os128,
         "airy96": scan_gen.generate_airy96,
+        "jt128": _jt128,
+        "odin1_lite": _odin1_lite,
         "mid360": livox("mid360"),
         "avia": livox("avia"),
         "mid70": livox("mid70"),
@@ -101,7 +120,7 @@ def _pattern_factories() -> Dict[str, Callable[[], Tuple[np.ndarray, np.ndarray]
 
 
 PATTERNS = (
-    "vlp32", "hdl64", "os128", "airy96", "mid360", "avia", "mid70", "horizon", "grid",
+    "vlp32", "hdl64", "os128", "airy96", "jt128", "odin1_lite", "mid360", "avia", "mid70", "horizon", "grid",
 )
 
 

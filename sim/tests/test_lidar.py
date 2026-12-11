@@ -37,6 +37,18 @@ def test_every_pattern_produces_a_scan(pattern, built_scene):
     assert cap.n_pixels >= cap.points.shape[0]
 
 
+@pytest.mark.parametrize("pattern, tilt, rays", [("jt128", 90.0, 128 * 900), ("odin1_lite", 0.0, 256 * 192)])
+def test_wide_patterns_see_the_ground_in_front(pattern, tilt, rays, built_scene):
+    # The JT128's axis goes forward (as on the A2), the Odin looks forward: both see the floor ahead.
+    sensor = make_lidar(built_scene, pattern=pattern, tilt_down_deg=tilt)
+    assert sensor.n_rays == rays
+    R, t = sensor.pose_for(np.array([0.0, 0.0, 0.8]), rotation=0.0)
+    cap = sensor.capture(R, t)
+    world = cap.points @ cap.R_wc.T + cap.t_wc
+    assert cap.points.shape[0] > rays // 10
+    assert np.median(world[:, 0] - t[0]) > 0.3, "returns should lie ahead of the sensor"
+
+
 @pytest.mark.parametrize("pattern", SPINNING + LIVOX)
 def test_no_return_floats_above_the_terrain(pattern, built_scene):
     """Points are in the sensor frame; ``R @ p + t`` must land on or inside it."""
